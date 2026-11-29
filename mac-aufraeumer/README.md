@@ -24,34 +24,49 @@ installiert. Es läuft nur Python mit seiner Standardbibliothek und Programme, d
 „Zurücklegen“ wieder heraus. Wichtige Ordner (Benutzerordner, Dokumente, Library usw.) kann das Programm
 gar nicht löschen.
 
-## Starten
+## Als App starten (empfohlen)
 
-1. Den Ordner `mac-aufraeumer` auf den Mac kopieren (z. B. auf GitHub über **Code → Download ZIP**, entpacken).
-2. Doppelklick auf **`Mac-Aufräumer starten.command`**.
-   * Meldet macOS „Apple konnte nicht überprüfen, ob … frei von Schadsoftware ist“, klickst du auf **Fertig**
-     (nicht auf Papierkorb). Dann gehst du zu **Systemeinstellungen → Datenschutz & Sicherheit**, scrollst nach
-     unten zu „Sicherheit“ und klickst bei „Mac-Aufräumer starten.command“ auf **Dennoch öffnen**. Das ist nur
-     einmal nötig.
-   * Oder du umgehst die Meldung, indem du das Tool im Terminal startest (siehe unten).
-   * Fehlt Python, bietet macOS automatisch die Installation der „Command Line Tools“ an. Einmal bestätigen
-     und danach erneut starten.
+1. **`Mac-Aufräumer-App.zip`** herunterladen, per Doppelklick entpacken und **`Mac-Aufräumer.app`** in den
+   Ordner **Programme** ziehen.
+2. Die App öffnen. Weil sie nicht aus dem App Store kommt, warnt macOS beim **ersten** Start:
+   * Auf **Fertig** klicken (nicht auf Papierkorb).
+   * **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, ganz nach unten scrollen und bei „Mac-Aufräumer“
+     auf **Dennoch öffnen** klicken. Mit Passwort oder Touch ID bestätigen.
+   * Die App noch einmal öffnen und **Öffnen** wählen. Ab dann startet sie ohne Nachfrage.
+   * *Alternativ* gibst du die App einmalig im Terminal frei:
+     `xattr -dr com.apple.quarantine /Applications/Mac-Aufräumer.app`
 3. Der Browser öffnet sich mit der Übersicht. Klicke auf **„Scan starten“**.
-4. Zum Beenden schließt du das Terminal-Fenster.
 
-Alternativ im Terminal:
+So verhält sich die App:
+* Sie hat kein eigenes Fenster und kein Dock-Symbol. Die Oberfläche ist der Browser-Tab.
+* Öffnest du die App erneut, holt sie den laufenden Mac-Aufräumer wieder in den Browser, statt einen zweiten zu starten.
+* **Beenden** geht über den Knopf oben rechts. Schließt du einfach den Tab, beendet sie sich nach 10 Minuten von selbst.
+* Fehlt Python, bietet die App die kostenlosen „Command Line Tools“ von Apple an. Einmal installieren und dann die App neu öffnen.
+
+### App selbst bauen (ohne Warnmeldung)
+
+Eine App, die auf dem eigenen Mac gebaut wurde, startet ohne Gatekeeper-Warnung. Im Terminal:
 
 ```bash
-cd ~/Downloads/mac-aufraeumer      # bzw. dort, wo der Ordner liegt
+cd ~/Downloads/mac-aufraeumer        # dort, wo der Ordner liegt
+python3 app/app_bauen.py ~/Applications
+```
+
+### Ohne App im Terminal starten
+
+```bash
 python3 mac_aufraeumer.py
 ```
 
+Oder `Mac-Aufräumer starten.command` doppelklicken. Dabei erscheint dieselbe Warnung wie oben und wird genauso gelöst.
+
 ### Berechtigungen
 
-* Beim ersten Scan fragt macOS eventuell, ob das **Terminal** auf Schreibtisch, Dokumente, Downloads oder Daten
+* Beim ersten Scan fragt macOS eventuell, ob der **Mac-Aufräumer** (bzw. das Terminal) auf Schreibtisch, Dokumente, Downloads oder Daten
   anderer Apps zugreifen darf. Bitte **erlauben**, sonst fehlen diese Ordner in der Auswertung.
 * Für einen **vollständigen** Scan (inkl. Mail, Nachrichten, Safari …):
-  Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** → *Terminal* einschalten.
-* Beim ersten Löschen fragt macOS, ob das Terminal den **Finder steuern** darf. Bitte erlauben, denn nur so landen
+  Systemeinstellungen → Datenschutz & Sicherheit → **Festplattenvollzugriff** → mit **+** die App *Mac-Aufräumer* hinzufügen (bzw. *Terminal*, wenn du im Terminal startest).
+* Beim ersten Löschen fragt macOS, ob die App den **Finder steuern** darf. Bitte erlauben, denn nur so landen
   die Dateien im Papierkorb mit der Funktion „Zurücklegen“.
 
 ## Gut zu wissen

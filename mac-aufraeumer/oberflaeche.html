@@ -94,6 +94,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     <span class="lock" title="Es werden keine Daten ins Internet übertragen. Der Server ist nur von diesem Mac aus erreichbar.">🔒 100 % lokal</span>
     <div class="grow"></div>
     <div id="diskmini" class="small muted"></div>
+    <button class="small" id="btnquit" title="Mac-Aufräumer beenden">Beenden</button>
   </div>
   <div class="hrow" style="margin-top:12px">
     <input type="text" id="root" placeholder="Ordner (leer = Benutzerordner)" style="width:260px">
@@ -388,6 +389,16 @@ $("#btnscan").onclick=async()=>{ sel.clear(); updSel(); folderPath=null;
   await api("/api/scan",{root:$("#root").value.trim(),include_library:$("#optlib").checked,similar:$("#optsim").checked,min_dup_kb:+$("#optmin").value||100});
   poll.wasRunning=true; setTimeout(poll,200); };
 $("#btncancel").onclick=()=>api("/api/cancel",{});
+
+$("#btnquit").onclick=async()=>{
+  if(!await confirmDlg("<h3>Mac-Aufräumer beenden?</h3><p>Du kannst ihn jederzeit wieder über die App öffnen.</p>","Beenden")) return;
+  try{ await api("/api/quit",{}); }catch(e){}
+  showEnded("Der Mac-Aufräumer wurde beendet. Du kannst dieses Fenster jetzt schließen.");
+};
+function showEnded(msg){ clearInterval(window._hb); document.body.innerHTML=`<main><div class="card empty" style="margin-top:60px"><h2>👋 ${esc(msg)}</h2><p class="muted">Zum erneuten Starten einfach die App „Mac-Aufräumer“ öffnen.</p></div></main>`; }
+// Lebenszeichen: Die App beendet sich von selbst, wenn kein Fenster mehr offen ist.
+let hbFails=0;
+window._hb=setInterval(async()=>{ try{ await api("/api/ping"); hbFails=0; }catch(e){ if(++hbFails>=3) showEnded("Der Mac-Aufräumer läuft nicht mehr."); } },20000);
 
 renderTabs(); render(); refreshDisk(); loadResults().then(poll);
 </script>

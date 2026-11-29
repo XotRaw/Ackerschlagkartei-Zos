@@ -972,6 +972,8 @@ def move_to_trash(paths):
 SCANNER = Scanner()
 TOKEN = secrets.token_urlsafe(24)
 HTML_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "oberflaeche.html")
+LAST_SEEN = [time.time()]
+APP_MODE = [False]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -1017,7 +1019,10 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         if not self._host_ok() or not self._auth(q):
-            return self._send(403, "Zugriff verweigert. Bitte den Link aus dem Terminal verwenden.", "text/plain; charset=utf-8")
+            return self._send(403, "Zugriff verweigert. Bitte den Mac-Aufräumer neu öffnen.", "text/plain; charset=utf-8")
+        LAST_SEEN[0] = time.time()
+        if u.path == "/api/ping":
+            return self._send(200, {"ok": True, "app": APP_MODE[0]})
         if u.path in ("/", "/index.html"):
             with open(HTML_PATH, "rb") as f:
                 csp = ("default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
@@ -1045,6 +1050,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
             return self._send(415, {"error": "JSON erwartet"})
         b = self._body()
+        LAST_SEEN[0] = time.time()
         if u.path == "/api/scan":
             started = SCANNER.start(b)
             return self._send(200, {"started": started})
@@ -1200,11 +1206,30 @@ def main():
     ap = argparse.ArgumentParser(description="Mac-Aufräumer – lokaler Speicher- und Leistungs-Check")
     ap.add_argument("--port", type=int, default=0, help="Port (Standard: zufällig freier Port)")
     ap.add_argument("--no-browser", action="store_true", help="Browser nicht automatisch öffnen")
+    ap.add_argument("--state-file", help="(App-Modus) Datei, in die Adresse und Token geschrieben werden")
+    ap.add_argument("--idle-minutes", type=float, default=0,
+                    help="Automatisch beenden, wenn so lange kein Browserfenster mehr offen ist (0 = nie)")
     args = ap.parse_args()
 
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     srv.daemon_threads = True
-    url = "http://127.0.0.1:%d/?t=%s" % (srv.server_address[1], TOKEN)
+    base_url = "http://127.0.0.1:%d" % srv.server_address[1]
+    url = "%s/?t=%s" % (base_url, TOKEN)
+    APP_MODE[0] = bool(args.state_file)
+    if args.state_file:
+        # Nur für den eigenen Benutzer lesbar – damit die App ein laufendes Fenster wiederfindet
+        fd = os.open(args.state_file, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write("%s\n%s\n%d\n" % (base_url, TOKEN, os.getpid()))
+    if args.idle_minutes > 0:
+        def watchdog():
+            while True:
+                time.sleep(20)
+                busy = SCANNER.thread is not None and SCANNER.thread.is_alive()
+                if not busy and time.time() - LAST_SEEN[0] > args.idle_minutes * 60:
+                    srv.shutdown()
+                    return
+        threading.Thread(target=watchdog, daemon=True).start()
     print("=" * 64)
     print(" Mac-Aufräumer %s läuft – nur lokal auf diesem Mac." % VERSION)
     print(" Öffne im Browser:\n   " + url)
@@ -1220,6 +1245,11 @@ def main():
         pass
     finally:
         shutil.rmtree(SCANNER.tmpdir, ignore_errors=True)
+        if args.state_file:
+            try:
+                os.remove(args.state_file)
+            except OSError:
+                pass
         print("\nBeendet.")
 
 

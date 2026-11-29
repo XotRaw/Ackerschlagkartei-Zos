@@ -1,0 +1,72 @@
+name: Mac-Aufräumer App bauen
+
+on:
+  push:
+    branches: [claude/mac-performance-optimizer-jmy54p]
+    paths:
+      - "mac-aufraeumer/native/**"
+      - "mac-aufraeumer/oberflaeche.html"
+      - "mac-aufraeumer/app/AppIcon.icns"
+      - ".github/workflows/mac-aufraeumer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: App bauen
+        run: bash mac-aufraeumer/native/build.sh
+
+      - name: Selbsttest mit Testdateien
+        run: |
+          T="$RUNNER_TEMP/testordner"
+          mkdir -p "$T/Bilder" "$T/Downloads" "$T/Projekt/node_modules/x" "$T/Alt.app/Contents"
+          SRC=$(find /System/Library/Desktop\ Pictures -name "*.heic" 2>/dev/null | head -1)
+          if [ -z "$SRC" ]; then SRC=$(find /System/Library -name "*.png" -size +20k 2>/dev/null | head -1); fi
+          echo "Quellbild: $SRC"
+          sips -s format jpeg "$SRC" --out "$T/Bilder/foto.jpg" >/dev/null
+          sips -Z 800 "$T/Bilder/foto.jpg" --out "$T/Bilder/foto_klein.jpg" >/dev/null
+          cp "$T/Bilder/foto.jpg" "$T/Downloads/foto Kopie.jpg"
+          head -c 3000000 /dev/urandom > "$T/Downloads/film.mov"; cp "$T/Downloads/film.mov" "$T/Bilder/film.mov"
+          head -c 2000000 /dev/urandom > "$T/Downloads/setup.dmg"
+          head -c 500000 /dev/urandom > "$T/Alt.app/Contents/bin"
+          head -c 100000 /dev/urandom > "$T/Projekt/node_modules/x/lib.js"
+          "mac-aufraeumer/native/build/Mac-Aufräumer.app/Contents/MacOS/Mac-Aufraeumer" --selbsttest "$T" "$T/Bilder/foto.jpg" | tee selbsttest.txt
+          grep -q "DUPLIKATE: 2" selbsttest.txt
+          grep -q "AEHNLICH: 1" selbsttest.txt
+
+      - name: App starten und Bildschirmfoto machen
+        continue-on-error: true
+        run: |
+          open "mac-aufraeumer/native/build/Mac-Aufräumer.app"
+          sleep 12
+          pgrep -fl Mac-Aufraeumer
+          screencapture -x fenster.png
+          pkill -f Mac-Aufraeumer || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mac-Aufraeumer
+          path: |
+            mac-aufraeumer/native/build/Mac-Aufraeumer.zip
+            selbsttest.txt
+            fenster.png
+          if-no-files-found: warn
+
+      - name: Fertige App im Branch ablegen
+        run: |
+          mkdir -p mac-aufraeumer/download
+          cp mac-aufraeumer/native/build/Mac-Aufraeumer.zip mac-aufraeumer/download/Mac-Aufraeumer.zip
+          cp selbsttest.txt mac-aufraeumer/download/selbsttest.txt
+          [ -f fenster.png ] && sips -Z 1400 fenster.png --out mac-aufraeumer/download/bildschirmfoto.png >/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add mac-aufraeumer/download
+          git commit -m "Fertige Mac-App aktualisiert [skip ci]" || exit 0
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"

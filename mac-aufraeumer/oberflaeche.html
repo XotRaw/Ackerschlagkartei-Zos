@@ -137,7 +137,13 @@ let R = null, tab = "overview", sel = new Map(), sys = null, folderPath = null;
 const fstate = {cat:"", q:"", age:"0", min:"0"};
 let dupFilter = "";
 
+// In der nativen Mac-App laufen die Aufrufe direkt über die App, sonst über den lokalen Python-Dienst.
+const NATIVE = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.api);
 async function api(path, body){
+  if(NATIVE){
+    const r = await window.webkit.messageHandlers.api.postMessage({path, body: body===undefined?null:body});
+    const o = JSON.parse(r); if(o && o.__error) throw new Error(o.__error); return o;
+  }
   const o = {headers:{"X-Token":T}};
   if(body!==undefined){o.method="POST";o.headers["Content-Type"]="application/json";o.body=JSON.stringify(body);}
   const r = await fetch(path,o);
@@ -154,7 +160,7 @@ function short(p){ const h = R&&R.home; return p; }
 function isImg(p){ return /\.(jpe?g|png|gif|heic|heif|tiff?|bmp|webp|dng|cr2|cr3|nef|arw|orf|rw2|raf|psd)$/i.test(p); }
 function thumb(p, cls){ return isImg(p)? `<img class="${cls||"thumb"}" loading="lazy" src="/api/thumb?t=${encodeURIComponent(T)}&p=${encodeURIComponent(p)}" onerror="this.style.visibility='hidden'">` : ""; }
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),4000); }
-function confirmDlg(html, yes){ return new Promise(res=>{ $("#dlgbody").innerHTML=html; $("#dlgyes").textContent=yes||"Ja"; const d=$("#dlg"); d.showModal(); $("#dlgyes").onclick=()=>{d.close();res(true)}; $("#dlgno").onclick=()=>{d.close();res(false)}; }); }
+function confirmDlg(html, yes){ return new Promise(res=>{ const d0=$("#dlg"); if(!d0.showModal){ const tmp=document.createElement("div"); tmp.innerHTML=html; res(window.confirm(tmp.innerText)); return; } $("#dlgbody").innerHTML=html; $("#dlgyes").textContent=yes||"Ja"; const d=$("#dlg"); d.showModal(); $("#dlgyes").onclick=()=>{d.close();res(true)}; $("#dlgno").onclick=()=>{d.close();res(false)}; }); }
 
 // ---------- Auswahl ----------
 function selToggle(p,s,on){ if(on===undefined) on=!sel.has(p); if(on) sel.set(p,s); else sel.delete(p); updSel(); }
@@ -180,7 +186,7 @@ $("#seltrash").onclick=async()=>{
   try{
     const res=await api("/api/trash",{paths});
     res.ok.forEach(p=>sel.delete(p));
-    if(res.failed.length) await confirmDlg(`<h3>${res.failed.length} Objekt(e) konnten nicht verschoben werden</h3><div class="list-sm">${res.failed.map(f=>esc(f.p)+" – "+esc(f.err)).join("<br>")}</div><p class="muted small">Tipp: Erlaube dem Terminal unter Systemeinstellungen → Datenschutz & Sicherheit → Automation den Zugriff auf „Finder“.</p>`,"OK");
+    if(res.failed.length) await confirmDlg(`<h3>${res.failed.length} Objekt(e) konnten nicht verschoben werden</h3><div class="list-sm">${res.failed.map(f=>esc(f.p)+" – "+esc(f.err)).join("<br>")}</div><p class="muted small">Tipp: Erlaube dem Mac-Aufräumer unter Systemeinstellungen → Datenschutz & Sicherheit → Automation den Zugriff auf „Finder“.</p>`,"OK");
     toast(`${res.ok.length} Objekt(e) im Papierkorb · ${fmt(res.freed)}`);
     await loadResults(); updSel(); refreshDisk();
   }catch(err){ toast("Fehler: "+err.message); }
@@ -201,7 +207,7 @@ function render(){
   if(!R){ m.innerHTML=`<div class="card"><h2>Willkommen!</h2><p>Klicke oben auf <b>„Scan starten“</b>. Der Mac-Aufräumer durchsucht deinen Benutzerordner und zeigt dir anschließend:</p>
     <ul><li>wofür dein Speicher draufgeht (Bilder, Videos, Dokumente, App-Daten …)</li><li>die größten Dateien, Ordner und Programme</li><li>doppelte Dateien und ähnliche Fotos</li><li>konkrete Aufräum-Tipps (Caches, Downloads, Installer, Backups …)</li></ul>
     <p class="muted">🔒 Alles bleibt auf deinem Mac. Nichts wird hochgeladen. Gelöschtes landet im Papierkorb und lässt sich wiederherstellen.</p>
-    <p class="muted small">macOS fragt beim ersten Scan evtl., ob das Terminal auf Schreibtisch, Dokumente, Downloads usw. zugreifen darf – bitte erlauben. Für einen vollständigen Scan: Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff → Terminal aktivieren.</p></div>
+    <p class="muted small">macOS fragt beim ersten Scan evtl., ob der Mac-Aufräumer auf Schreibtisch, Dokumente, Downloads usw. zugreifen darf – bitte erlauben. Für einen vollständigen Scan: Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff → „Mac-Aufräumer“ hinzufügen und aktivieren.</p></div>
     <p class="muted small">Den Reiter <a href="#" data-go="system">„Leistung“</a> kannst du auch ohne Scan ansehen.</p>`; return; }
   ({overview:renderOverview,files:renderFiles,folders:renderFolders,apps:renderApps,dups:renderDups,similar:renderSimilar,tips:renderTips})[tab]();
 }
@@ -216,7 +222,7 @@ function renderOverview(){
   const root=folderView0();
   let h=`<div class="grid">`;
   if(d){ const pct=d.used/d.total*100; h+=`<div class="card"><h3>Festplatte</h3><div class="stat">${fmt(d.free)} frei</div><div class="muted small" style="margin-bottom:8px">von ${fmt(d.total)} · ${pct.toFixed(0)} % belegt</div><div class="bar"><span style="width:${pct}%;background:${pct>90?"var(--danger)":pct>80?"var(--warn)":"var(--accent)"}"></span></div>${pct>85?`<p class="small" style="color:var(--warn)">⚠️ Wenig freier Speicher bremst den Mac (Auslagerung, Updates). Ziel: mind. 15–20 % frei.</p>`:""}</div>`; }
-  h+=`<div class="card"><h3>Gescannt</h3><div class="stat">${fmt(R.total)}</div><div class="muted small">${R.files.toLocaleString("de-DE")} Dateien in ${esc(R.root)} · ${R.duration} s</div>${R.perm_errors?`<p class="small" style="color:var(--warn)">${R.perm_errors} Ordner ohne Zugriff. <details><summary>Details</summary>${R.perm_paths.map(esc).join("<br>")}<br>→ Festplattenvollzugriff für Terminal aktivieren und neu scannen.</details></p>`:""}</div>`;
+  h+=`<div class="card"><h3>Gescannt</h3><div class="stat">${fmt(R.total)}</div><div class="muted small">${R.files.toLocaleString("de-DE")} Dateien in ${esc(R.root)} · ${R.duration} s</div>${R.perm_errors?`<p class="small" style="color:var(--warn)">${R.perm_errors} Ordner ohne Zugriff. <details><summary>Details</summary>${R.perm_paths.map(esc).join("<br>")}<br>→ Festplattenvollzugriff für den Mac-Aufräumer aktivieren und neu scannen.</details></p>`:""}</div>`;
   h+=`<div class="card"><h3>Schnell freizumachen</h3>${quick.length?quick.map(q=>`<div class="rowlink" data-go="${q[2]}" style="display:flex;padding:3px 0"><span>${q[0]}</span><b style="margin-left:auto">${fmt(q[1])}</b></div>`).join(""):`<p class="muted">Nichts Auffälliges gefunden 👍</p>`}</div></div>`;
   h+=`<div class="card"><h2>Wofür wird der Platz verwendet?</h2><div class="bar stack">${cats.map(c=>`<span title="${esc(c.name)}: ${fmt(c.size)}" style="width:${c.size/tot*100}%;background:${COLORS[c.name]||"#999"}"></span>`).join("")}</div>
     <div class="legend">${cats.map(c=>`<div data-go="files" data-cat="${esc(c.name)}" title="${esc(CAT_HELP[c.name]||"")}"><span class="dot" style="background:${COLORS[c.name]||"#999"}"></span>${esc(c.name)} <span class="muted small">${c.count.toLocaleString("de-DE")}</span><b>${fmt(c.size)}</b></div>`).join("")}</div>
@@ -398,7 +404,8 @@ $("#btnquit").onclick=async()=>{
 function showEnded(msg){ clearInterval(window._hb); document.body.innerHTML=`<main><div class="card empty" style="margin-top:60px"><h2>👋 ${esc(msg)}</h2><p class="muted">Zum erneuten Starten einfach die App „Mac-Aufräumer“ öffnen.</p></div></main>`; }
 // Lebenszeichen: Die App beendet sich von selbst, wenn kein Fenster mehr offen ist.
 let hbFails=0;
-window._hb=setInterval(async()=>{ try{ await api("/api/ping"); hbFails=0; }catch(e){ if(++hbFails>=3) showEnded("Der Mac-Aufräumer läuft nicht mehr."); } },20000);
+if(NATIVE) $("#btnquit").style.display="none";
+if(!NATIVE) window._hb=setInterval(async()=>{ try{ await api("/api/ping"); hbFails=0; }catch(e){ if(++hbFails>=3) showEnded("Der Mac-Aufräumer läuft nicht mehr."); } },20000);
 
 renderTabs(); render(); refreshDisk(); loadResults().then(poll);
 </script>

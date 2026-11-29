@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>Mac-Aufräumer</string>
+	<key>CFBundleDisplayName</key><string>Mac-Aufräumer</string>
+	<key>CFBundleIdentifier</key><string>local.mac-aufraeumer</string>
+	<key>CFBundleExecutable</key><string>Mac-Aufraeumer</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>2.0</string>
+	<key>CFBundleVersion</key><string>2.0</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleDevelopmentRegion</key><string>de</string>
+	<key>LSMinimumSystemVersion</key><string>11.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+	<key>NSHumanReadableCopyright</key><string>Läuft komplett lokal – keine Daten verlassen den Mac.</string>
+	<key>NSAppleEventsUsageDescription</key><string>Der Mac-Aufräumer bittet den Finder, ausgewählte Dateien in den Papierkorb zu legen (dort mit „Zurücklegen“ wiederherstellbar).</string>
+	<key>NSDesktopFolderUsageDescription</key><string>Um zu zeigen, wie viel Platz die Dateien auf dem Schreibtisch belegen.</string>
+	<key>NSDocumentsFolderUsageDescription</key><string>Um zu zeigen, wie viel Platz deine Dokumente belegen.</string>
+	<key>NSDownloadsFolderUsageDescription</key><string>Um große und doppelte Dateien in Downloads zu finden.</string>
+	<key>NSRemovableVolumesUsageDescription</key><string>Um Ordner auf externen Laufwerken auszuwerten, falls du einen auswählst.</string>
+	<key>NSPhotoLibraryUsageDescription</key><string>Um die Größe der Fotos-Mediathek anzuzeigen.</string>
+</dict>
+</plist>

@@ -1,0 +1,10 @@
+STATUS: {"running":false,"progress":null,"files":8,"message":"Fertig in 37 Sekunden.","phase":"done","bytes":8822784,"has_results":true}
+DATEIEN: 8 GESAMT: 8822784
+KATEGORIEN: [{"count":2,"size":6004736,"name":"Videos"},{"count":1,"size":2002944,"name":"Archive & Installer"},{"size":503808,"name":"Programme","count":1},{"name":"Bilder","count":3,"size":208896},{"size":102400,"name":"Code & Entwicklung","count":1}]
+TOP: 3002368 Videos /Users/runner/work/_temp/testordner/Downloads/film.mov | 3002368 Videos /Users/runner/work/_temp/testordner/Bilder/film.mov | 2002944 Archive & Installer /Users/runner/work/_temp/testordner/Downloads/setup.dmg | 503808 Programme /Users/runner/work/_temp/testordner/Alt.app | 110592 Bilder /Users/runner/work/_temp/testordner/Bilder/foto_klein.jpg
+DUPLIKATE: 2 [["\/Users\/runner\/work\/_temp\/testordner\/Downloads\/film.mov","\/Users\/runner\/work\/_temp\/testordner\/Bilder\/film.mov"],["\/Users\/runner\/work\/_temp\/testordner\/Downloads\/foto Kopie.jpg","\/Users\/runner\/work\/_temp\/testordner\/Bilder\/foto.jpg"]]
+AEHNLICH: 1 [["\/Users\/runner\/work\/_temp\/testordner\/Bilder\/foto_klein.jpg","\/Users\/runner\/work\/_temp\/testordner\/Downloads\/foto Kopie.jpg","\/Users\/runner\/work\/_temp\/testordner\/Bilder\/foto.jpg"]]
+APPS: 22 TIPPS: 8
+ORDNER: [{"p":"\/Users\/runner\/work\/_temp\/testordner\/Downloads","s":5054464,"pkg":false,"deep":true},{"s":3162112,"deep":true,"pkg":false,"p":"\/Users\/runner\/work\/_temp\/testordner\/Bilder"},{"s":503808,"p":"\/Users\/runner\/work\/_temp\/testordner\/Alt.app","deep":false,"pkg":true},{"p":"\/Users\/ru
+SYSTEM: {"disk":{"free":103690235064,"total":343073095680,"used":239382860616},"mem":{"compressed":314441728,"inactive":2097283072,"wired":940048384,"active":2138439680,"free":2007236608},"swap":0,"top_mem":[{"cpu":14.300000000000001,"rss":542130176,"n":16,"app":"mdworker_shared"},{"rss":153714688,"cpu":25.699999999999999,"app":"mds_stores","n":1},{"n":1,"rss":136364032,"app":"Spotlight","cpu":0}],"mem_free_pct":83,"nproc":479,"uptime":147.73214387893677,"agents":13}
+VORSCHAU: 26132 Bytes, DHASH: 1f33272e21011be8

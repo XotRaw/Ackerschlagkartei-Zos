@@ -24,33 +24,30 @@ installiert. Es läuft nur Python mit seiner Standardbibliothek und Programme, d
 „Zurücklegen“ wieder heraus. Wichtige Ordner (Benutzerordner, Dokumente, Library usw.) kann das Programm
 gar nicht löschen.
 
-## Als App starten (empfohlen)
+## Installieren (empfohlen: die native Mac-App)
 
-1. **`Mac-Aufräumer-App.zip`** herunterladen, per Doppelklick entpacken und **`Mac-Aufräumer.app`** in den
-   Ordner **Programme** ziehen.
-2. Die App öffnen. Weil sie nicht aus dem App Store kommt, warnt macOS beim **ersten** Start:
+Die App **`Mac-Aufräumer.app`** ist eine eigenständige Mac-App mit eigenem Fenster. Sie braucht **kein Python und
+keine weitere Installation** und läuft auf Apple-Silicon- und Intel-Macs ab macOS 11.
+
+1. **`Mac-Aufraeumer.zip`** herunterladen. Sie liegt im Ordner `mac-aufraeumer/download/` im Repository:
+   die Datei anklicken und dann auf „Download raw file“.
+2. Die ZIP doppelklicken. Dabei entsteht **Mac-Aufräumer.app**, die du in den Ordner **Programme** ziehst.
+3. Die App öffnen. Weil sie nicht aus dem App Store kommt, warnt macOS beim **ersten** Start:
    * Auf **Fertig** klicken (nicht auf Papierkorb).
-   * **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, ganz nach unten scrollen und bei „Mac-Aufräumer“
-     auf **Dennoch öffnen** klicken. Mit Passwort oder Touch ID bestätigen.
-   * Die App noch einmal öffnen und **Öffnen** wählen. Ab dann startet sie ohne Nachfrage.
-   * *Alternativ* gibst du die App einmalig im Terminal frei:
-     `xattr -dr com.apple.quarantine /Applications/Mac-Aufräumer.app`
-3. Der Browser öffnet sich mit der Übersicht. Klicke auf **„Scan starten“**.
+   * **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, ganz nach unten scrollen und bei
+     „Mac-Aufräumer“ auf **Dennoch öffnen** klicken. Mit Passwort oder Touch ID bestätigen.
+   * Die App noch einmal öffnen und **Öffnen** wählen. Ab dann startet sie wie jede andere App.
+4. Klicke auf **„Scan starten“**. Beenden kannst du mit **⌘Q** oder indem du das Fenster schließt.
 
-So verhält sich die App:
-* Sie hat kein eigenes Fenster und kein Dock-Symbol. Die Oberfläche ist der Browser-Tab.
-* Öffnest du die App erneut, holt sie den laufenden Mac-Aufräumer wieder in den Browser, statt einen zweiten zu starten.
-* **Beenden** geht über den Knopf oben rechts. Schließt du einfach den Tab, beendet sie sich nach 10 Minuten von selbst.
-* Fehlt Python, bietet die App die kostenlosen „Command Line Tools“ von Apple an. Einmal installieren und dann die App neu öffnen.
+Die App wird bei jeder Änderung automatisch von GitHub auf einem Mac gebaut und getestet
+(`.github/workflows/mac-aufraeumer.yml`). Der Quellcode liegt in `native/Sources/main.swift`.
+Auf einem Mac mit Xcode kannst du sie auch selbst bauen: `bash native/build.sh`.
 
-### App selbst bauen (ohne Warnmeldung)
+## Alternative: Python-Version
 
-Eine App, die auf dem eigenen Mac gebaut wurde, startet ohne Gatekeeper-Warnung. Im Terminal:
-
-```bash
-cd ~/Downloads/mac-aufraeumer        # dort, wo der Ordner liegt
-python3 app/app_bauen.py ~/Applications
-```
+Die ursprüngliche Version (`mac_aufraeumer.py`) zeigt die Oberfläche im Browser an und braucht Python 3
+(macOS bietet die Installation der „Command Line Tools“ automatisch an). Daraus lässt sich auch eine einfache
+App bauen: `python3 app/app_bauen.py ~/Applications`.
 
 ### Ohne App im Terminal starten
 

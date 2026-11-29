@@ -772,7 +772,7 @@ final class Scanner {
         var kids = [[String: Any]]()
         for k in dirChildren[p] ?? [] where !deleted.contains(k) {
             kids.append(["p": k, "s": dirSizes[k] ?? 0, "pkg": pkgDirs.contains(k),
-                         "deep": dirChildren[k] == nil && !pkgDirs.contains(k)])
+                         "deep": dirSizes[k] == nil])
         }
         kids.sort { ($0["s"] as! Int64) > ($1["s"] as! Int64) }
         var files = top.filter { parentDir($0["p"] as! String) == p && !($0["pkg"] as! Bool) && !deleted.contains($0["p"] as! String) }

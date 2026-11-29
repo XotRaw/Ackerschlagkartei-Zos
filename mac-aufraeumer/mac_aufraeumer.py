@@ -1190,7 +1190,7 @@ def folder_view(p):
         if k in S.deleted:
             continue
         kids.append({"p": k, "s": S.dir_sizes.get(k, 0), "pkg": k in S.pkg_dirs,
-                     "deep": k not in S.dir_children and k not in S.pkg_dirs})
+                     "deep": k not in S.dir_sizes})
     kids.sort(key=lambda x: -x["s"])
     files = [it for _, _, it in S.top if os.path.dirname(it["p"]) == p and not it["pkg"] and it["p"] not in S.deleted]
     files.sort(key=lambda x: -x["s"])
